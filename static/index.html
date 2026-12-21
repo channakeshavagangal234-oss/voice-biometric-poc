@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4f0e7">
+  <meta name="description" content="A local voice enrollment and verification proof of concept.">
+  <title>VoiceGate — Local Voice Proof of Concept</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="VoiceGate home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span class="brand-text">VoiceGate <span class="brand-tag">POC</span></span>
+      </a>
+      <div class="local-pill">
+        <span class="local-dot" aria-hidden="true"></span>
+        Local only · 127.0.0.1
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">A local voice proof of concept</p>
+          <h1 id="hero-title">A greeting that answers <em>only</em> to your voice.</h1>
+          <p class="lede">Enroll one voice on this computer. Then claim the profile and speak again. If your voice and the placeholder liveness check pass, the responder returns a greeting.</p>
+          <ul class="trust-row" aria-label="Privacy notes">
+            <li>Audio is not saved</li>
+            <li>Template is encrypted</li>
+            <li>No cloud services</li>
+          </ul>
+        </div>
+
+        <aside class="profile-card" aria-label="Enrolled profile">
+          <div class="avatar" aria-hidden="true">A</div>
+          <div>
+            <p class="profile-label">Claimed profile</p>
+            <p class="profile-name" id="profile-name">Amina</p>
+          </div>
+          <div class="status-badge" id="enroll-badge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="enroll-badge-text">Not enrolled</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="steps" aria-label="Voice enrollment and verification">
+        <article class="card card-light" id="enroll-card" aria-labelledby="enroll-title">
+          <header class="card-head">
+            <span class="step-number" aria-hidden="true">01</span>
+            <div>
+              <h2 id="enroll-title">Enroll your voice</h2>
+              <p>Record three short samples. Say the phrase below each time.</p>
+            </div>
+          </header>
+
+          <div class="phrase-box">
+            <span class="phrase-label">Phrase to say</span>
+            <p class="phrase-text">“My voice is my key. I am speaking live right now.”</p>
+          </div>
+
+          <div class="progress-block" aria-label="Enrollment progress">
+            <div class="progress-dots" id="enroll-dots" aria-hidden="true">
+              <span class="progress-dot"></span>
+              <span class="progress-dot"></span>
+              <span class="progress-dot"></span>
+            </div>
+            <p class="progress-text" id="enroll-progress-text" aria-live="polite">0 of 3 samples</p>
+          </div>
+
+          <div class="consent-list">
+            <label class="check-row">
+              <input type="checkbox" id="enroll-consent">
+              <span class="check-box" aria-hidden="true"></span>
+              <span>I agree to store an encrypted voice template on this computer.</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="enroll-live">
+              <span class="check-box" aria-hidden="true"></span>
+              <span>This is my live voice. <span class="hint">Placeholder liveness check.</span></span>
+            </label>
+          </div>
+
+          <div class="recorder-strip" id="enroll-recorder" hidden>
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span>Listening…</span>
+            <span class="rec-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+            <span class="rec-time" id="enroll-timer">0.0s</span>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="enroll-record" type="button" disabled>
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8 21h8"/></svg>
+              </span>
+              <span class="btn-label" id="enroll-record-label">Record sample 1 of 3</span>
+            </button>
+            <label class="file-pick is-disabled" id="enroll-file-wrap">
+              <input type="file" class="file-input" id="enroll-file" accept=".wav,audio/wav,audio/x-wav,audio/wave,audio/*" disabled>
+              <span>Use an audio file</span>
+            </label>
+          </div>
+
+          <p class="notice" id="enroll-notice" role="status" aria-live="polite" hidden></p>
+
+          <div class="success-row" id="enroll-success" hidden>
+            <div class="success-copy">
+              <span class="success-dot" aria-hidden="true">✓</span>
+              <div>
+                <strong>Voice template active</strong>
+                <p>One profile is enrolled and encrypted on this computer.</p>
+              </div>
+            </div>
+            <button class="btn-text-danger" id="remove-enroll" type="button">Remove enrollment</button>
+          </div>
+        </article>
+
+        <article class="card card-dark" id="verify-card" aria-labelledby="verify-title">
+          <header class="card-head">
+            <span class="step-number" aria-hidden="true">02</span>
+            <div>
+              <h2 id="verify-title">Verify and greet</h2>
+              <p>Claim the enrolled profile and say the phrase again.</p>
+            </div>
+          </header>
+
+          <div class="locked-note" id="verify-locked">
+            <span class="locked-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            </span>
+            <div>
+              <strong>Enrollment needed</strong>
+              <p>Enroll a voice first. Verification opens when a template is active.</p>
+            </div>
+          </div>
+
+          <div id="verify-body" hidden>
+            <div class="phrase-box">
+              <span class="phrase-label">Phrase to say</span>
+              <p class="phrase-text">“My voice is my key. I am speaking live right now.”</p>
+            </div>
+
+            <div class="consent-list">
+              <label class="check-row">
+                <input type="checkbox" id="verify-live">
+                <span class="check-box" aria-hidden="true"></span>
+                <span>This is my live voice. <span class="hint">Placeholder liveness check.</span></span>
+              </label>
+            </div>
+
+            <div class="recorder-strip" id="verify-recorder" hidden>
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span>Listening…</span>
+              <span class="rec-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+              <span class="rec-time" id="verify-timer">0.0s</span>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-mint" id="verify-record" type="button" disabled>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8 21h8"/></svg>
+                </span>
+                <span class="btn-label" id="verify-record-label">Record and verify</span>
+              </button>
+              <label class="file-pick is-disabled" id="verify-file-wrap">
+                <input type="file" class="file-input" id="verify-file" accept=".wav,audio/wav,audio/x-wav,audio/wave,audio/*" disabled>
+                <span>Use an audio file instead</span>
+              </label>
+            </div>
+
+            <p class="notice" id="verify-notice" role="status" aria-live="polite" hidden></p>
+
+            <section class="result" id="verify-result" aria-live="polite" hidden>
+              <div class="result-icon" id="result-icon" aria-hidden="true"></div>
+              <div class="result-copy">
+                <p class="result-kicker" id="result-kicker"></p>
+                <h3 class="result-title" id="result-title"></h3>
+                <p class="result-text" id="result-text"></p>
+                <div class="result-actions" id="result-actions" hidden>
+                  <button class="btn btn-small btn-dark" id="replay-greeting" type="button">
+                    <span class="btn-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>
+                    </span>
+                    <span>Hear greeting</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <section class="fine-print" aria-labelledby="limits-title">
+        <div class="fine-print-head">
+          <p class="eyebrow">Honest limits</p>
+          <h2 id="limits-title">Good for a demo.<br>Not for real access.</h2>
+        </div>
+        <div class="limit-grid">
+          <p><strong>Placeholder liveness.</strong> A checkbox confirms a live voice. It cannot detect a recording or synthetic speech.</p>
+          <p><strong>Simple voice profile.</strong> Matching uses spectral and pitch features, not a trained speaker model. Tune the threshold for your microphone.</p>
+          <p><strong>One local profile.</strong> No accounts, rate limits, or production hardening. Raw audio is processed in memory and not saved.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>VoiceGate POC · One profile · Built for local testing</span>
+      <span>Processing stays in memory. Greeting only on a verified match.</span>
+    </footer>
+  </div>
+</body>
+</html>
